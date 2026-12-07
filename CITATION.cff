@@ -7,6 +7,8 @@ authors:
     orcid: "https://orcid.org/0009-0002-0915-1481"
 type: software
 license: MIT
+doi: "10.5281/zenodo.24934658"
+url: "https://doi.org/10.5281/zenodo.24934658"
 preferred-citation:
   type: unpublished
   title: "Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria"
@@ -16,4 +18,6 @@ preferred-citation:
       orcid: "https://orcid.org/0009-0002-0915-1481"
   year: 2026
   month: 12
+  doi: "10.5281/zenodo.24934658"
+  url: "https://doi.org/10.5281/zenodo.24934658"
   notes: "Preprint dated December 7, 2026. Manuscript licensed under CC BY 4.0."

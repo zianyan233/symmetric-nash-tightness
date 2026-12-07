@@ -1,6 +1,6 @@
 # Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria
 
-![Zenodo DOI pending](https://img.shields.io/badge/Zenodo-DOI%20pending-lightgrey)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24934658.svg)](https://doi.org/10.5281/zenodo.24934658)
 
 **Yuanhongde Wang** · December 7, 2026 · cs.GT / cs.DS · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
@@ -46,6 +46,6 @@ The PDF ships with the matching BibTeX bibliography and LaTeX reference and book
 
 ## Citation and licenses
 
-The preferred citation and deposit metadata describe the December 2026 preprint. The Zenodo DOI is pending. [CITATION.cff](CITATION.cff) · [Zenodo metadata](.zenodo.json)
+The preferred citation and deposit metadata describe the December 2026 preprint (Zenodo DOI: [`10.5281/zenodo.24934658`](https://doi.org/10.5281/zenodo.24934658)). [CITATION.cff](CITATION.cff) · [Zenodo metadata](.zenodo.json)
 
 © 2026 Yuanhongde Wang. The paper and its sources in `paper/` are licensed under CC BY 4.0. The verification code and remaining repository materials are licensed under MIT. [Paper license](paper/LICENSE) · [MIT license](LICENSE)
