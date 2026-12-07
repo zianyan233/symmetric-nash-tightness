@@ -1,0 +1,2 @@
+# LaTeX emits a trailing space after the first control sequence.
+paper/main.aux whitespace=-blank-at-eol

@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the accompanying preprint when using these proofs or certificates."
+title: "Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria"
+authors:
+  - family-names: Wang
+    given-names: Yuanhongde
+    orcid: "https://orcid.org/0009-0002-0915-1481"
+type: software
+license: MIT
+preferred-citation:
+  type: unpublished
+  title: "Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria"
+  authors:
+    - family-names: Wang
+      given-names: Yuanhongde
+      orcid: "https://orcid.org/0009-0002-0915-1481"
+  year: 2026
+  month: 12
+  notes: "Preprint dated December 7, 2026. Manuscript licensed under CC BY 4.0."

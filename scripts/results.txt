@@ -1,0 +1,32 @@
+budgets: 2496 published fractions; 243 nonuniform schedules, all prefixes
+  K=1 m=2: published=3/8 best-prefix=1/3 at t=0
+  K=13 m=14: published=3/10 best-prefix=3/10 at t=13
+  K=32 m=23: published=429/1447 best-prefix=831/2803 at t=31
+low branch: unique column b attains the published target on 2 actions
+high branch: strict near sets and primal/dual repair certificates
+  K=1 m=2 e=29/100: min excess=6499999/50000000 final regret=91999997/200000000
+  K=13 m=14 e=29999/100000: min excess=5497/260000000 final regret=78002897/260000000
+  K=32 m=23 e=29289/100000: min excess=259408133/36450000000 final regret=10935248633/36450000000
+  88 additional finite schedules tested just below their best prefix
+singleton repair LP: 3 schedules, 48 exact prefix regrets
+LP mixtures on the initial saddle strategies (exact segment minimization)
+  eta=1/20: best regret=520/1587 mass on a=3/23
+  eta=1/100: best regret=10600/31827 mass on a=3/103
+  eta=1/1000: best regret=1006000/3018027 mass on a=3/1003
+full-simplex descent LP + exact line search: 512 binary 3x3 games; improved=456
+  strictly below barrier=512; worst=1/4; first worst row-major=000011100
+32-action uniform-start descent trap: stationary regret=31/100; best pure=3/10
+symmetric WSNE contraction: 512 binary 3x3 games; worst supported regret=1/2
+joint lift: K=13 m=14 k=5 labels=64 implicit actions=449847232
+  sparse regret >= 6318749999/20000000000; uniform-history regret >= 2099999999/7099999999
+  all feasible histories: TV <= 4801/400000001; regret >= 839897740400014402/2840000006699999999
+  block-entry certificates: 17 action types; low-valued LP row regret=1/4
+  extra optimal-row test: hull >= 209/709; row regret=581/2000
+  replicated low branch: all optimal columns regret=29/100; sparse regret >= 199/640
+Paley(331): k | normalized sets | min common dominators | min ANE | min WSNE
+  1 | 1 | 165 | 1 | 1 (WS support (0,))
+  2 | 1 | 82 | 3/4 | 1 (WS support (0,))
+  3 | 329 | 36 | 2/3 | 2/3 (WS support (0, 1, 2))
+  4 | 53956 | 12 | 5/8 | 2/3 (WS support (0, 1, 2))
+  5 | 5881204 | 1 | 3/5 | 3/5 (WS support (0, 1, 2, 3, 5))
+PASS

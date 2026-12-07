@@ -1,0 +1,21 @@
+{
+  "title": "Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "creators": [
+    {
+      "name": "Wang, Yuanhongde",
+      "orcid": "0009-0002-0915-1481"
+    }
+  ],
+  "description": "<p>For every finite schedule in Algorithm 2 of Soleymani, Jaillet, and Farina, the sharp retuned target for symmetric approximate Nash equilibrium is the minimum of its prefix thresholds. Their infimum is 1 − 1/√2. A rational game defeats convex reweighting of the generated directions and exhaustive bounded-support search simultaneously at that endpoint. The 331-action Paley tournament gives exact minimum ordinary and well-supported regret 3/5 on supports of size at most five. The preprint includes Lean arithmetic proofs and standard-library Python certificates. The manuscript is licensed under CC BY 4.0 and the verification code under MIT.</p>",
+  "license": "cc-by-4.0",
+  "keywords": [
+    "symmetric bimatrix games",
+    "approximate Nash equilibrium",
+    "linear programming",
+    "Paley tournaments",
+    "cs.GT",
+    "cs.DS"
+  ]
+}

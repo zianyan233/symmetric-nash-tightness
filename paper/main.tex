@@ -1,0 +1,743 @@
+\documentclass[11pt]{article}
+% Omit volatile PDF metadata so local rebuilds reproduce the archived PDF.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\usepackage[letterpaper,margin=1.04in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria},pdfauthor={Yuanhongde Wang},pdfkeywords={symmetric bimatrix games, approximate Nash equilibrium, repair LP, small support}}
+\raggedbottom
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\T}{^{\mathsf T}}
+\title{Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria}
+\author{Yuanhongde Wang\thanks{Generative AI assisted with drafting the manuscript,
+developing proof certificates, and preparing the code. Lean verifies the stated
+scalar identities and inequalities. An exact Python verifier checks the finite
+games, LP certificates, and tournament enumeration. The general game constructions
+and their quantifiers are proved in the text.}\\[2pt]
+\small\href{https://orcid.org/0009-0002-0915-1481}{ORCID 0009-0002-0915-1481}}
+\date{December 7, 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Soleymani, Jaillet, and Farina compute a symmetric approximate Nash
+equilibrium by successively repairing a strategy obtained from a saddle-gap
+linear program. We determine the smallest target guaranteed by each finite
+schedule in their Algorithm~2. It is the minimum of the published error
+fractions over all prefixes, and its infimum over schedules is
+$c=1-1/\sqrt{2}$. A rational game attains the finite target at the first
+return. On the other branch, one rational game per smaller target defeats
+every prefix and every feasible choice of repair column. At $c$, a second
+construction defeats on the same input all convex reweightings of the
+generated directions and all strategies on any fixed number of actions.
+Separately, in the Paley tournament on 331 actions, the best strategy on at
+most five actions has both ordinary and well-supported regret exactly $3/5$.
+\end{abstract}
+
+\section{What is optimized?}
+
+In a symmetric bimatrix game $(A,A\T)$ both players use the same action set.
+We require the algorithm to return a \emph{shared} strategy $p$. Assume that
+$A\in[0,1]^{n\times n}$, write $\Delta(B)$ for the simplex on $B$, and put
+\[
+ M(p)=\max_i(Ap)_i,\qquad R(p)=M(p)-p\T Ap,\qquad
+ W(p)=M(p)-\min_{i\in\supp(p)}(Ap)_i .
+\]
+Both players face the same vector of pure deviation payoffs at $(p,p)$.
+Thus $R(p)\le e$ defines a symmetric additive $e$-approximate Nash equilibrium
+(ANE), and $W(p)\le e$ defines a symmetric $e$-well-supported Nash equilibrium
+(WSNE). Averaging over played actions gives $R(p)\le W(p)$.
+
+Soleymani, Jaillet, and Farina (SJF) obtain a symmetric
+$(1-1/\sqrt{2}+\delta)$-ANE in polynomial time for each fixed $\delta>0$.
+Their analysis bounds the regret after each repair. A bound at a single time leaves open whether an earlier iterate or a
+different feasible repair column gives a better guarantee.
+We exhibit a game on which both freedoms can be quantified along the same
+trajectory. We also ask how much can be gained once the entire sequence of
+directions is available. The answer depends on whether these directions are
+used to choose the final weights or to generate fresh directions.
+
+\paragraph{The template.}
+We use Algorithm~2 of the SODA 2027 accepted paper, in its October 2026
+version~\cite{sjf}. Fix integers $K,D\ge1$, where $m=D+1$ in SJF. Define
+\begin{equation}\label{eq:targets}
+ E_{t,D}=\frac{2D^2+2Dt+t(t+1)}{6D^2+8Dt+t(3t-1)},\qquad
+ T_{K,D}=\min_{0\le t\le K}E_{t,D},\qquad c=1-\frac1{\sqrt2}.
+\end{equation}
+Here and throughout, prefix indices are integers, including zero.
+The published algorithm sets $e=E_{K,D}$. Retuning replaces this one
+parameter everywhere it occurs.
+
+\begin{enumerate}
+\item Solve the zero-sum game with payoffs $H_{(i,j),l}=A_{il}-A_{lj}$.
+Its column minimizes $M(x)-\min_l(x\T A)_l$ over $x\in\Delta([n])$.
+Its row is represented by marginals $a,b\in\Delta([n])$ satisfying
+\begin{equation}\label{eq:dual}
+ (a\T A)_l-(Ab)_l\ge v\qquad(l\in[n])
+\end{equation}
+at the optimal value $v$. Every pair of marginals is realized by their
+product. If $v\le e$, return an optimal column $x$. Otherwise set $p_0=a$.
+\item For $0\le t<K$, return $p_t$ if $R(p_t)\le e$. Form
+$B_t=\{i:M(p_t)-(Ap_t)_i\le e/(D+t)\}$. Compute the zero-sum value
+$\rho_t$ of $A_{B_t,B_t}$. If $\rho_t\ge1-e$, return a row
+$w\in\Delta(B_t)$ guaranteeing $1-e$ against each column in $B_t$.
+\item Otherwise choose any $z_t\in\Delta(B_t)$ satisfying
+$(Az_t)_i\le1-e$ for all $i\in B_t$. Mix with weight
+$\alpha_t=1/(D+t+1)$ to form $p_{t+1}=(1-\alpha_t)p_t+\alpha_t z_t$.
+After the last repair return $p_K$.
+\end{enumerate}
+Optimal restricted columns are among the feasible choices in step 3. For a
+fixed horizon the procedure solves one $n^2$-by-$n$ game and at most $K$
+principal subgames.
+
+\begin{theorem}[Finite schedules]\label{th:finite}
+For each $K,D$, the worst-case regret at the published parameter equals
+$E_{K,D}$. The smallest positive target guaranteed by the retuned template
+is $T_{K,D}$. At either of these parameter choices a two-action rational game
+attains the target at the first exit. For every $0<e<T_{K,D}$ there is a
+rational $(K+3)$-action game where every feasible run visits all $K+1$
+prefixes and each has regret greater than $e$. Every $T_{K,D}$ is strictly
+greater than $c$, and $\inf_{K,D}T_{K,D}=c$.
+\end{theorem}
+
+\begin{theorem}[Final selection]\label{th:lift}
+Fix $K,D,k\ge1$ and $0<e\le c$. There is a rational game on which every
+feasible run completes all repairs, and every strategy in
+\[
+ \conv\{p_0,z_0,\ldots,z_{K-1}\}
+ \ \cup\ \{p\in\Delta([n]):|\supp(p)|\le k\}
+\]
+has $R(p)>e$. In particular, optimizing the weights and testing every
+support of size at most five has infimum $c$ over guaranteed targets when the target is also the LP parameter.
+\end{theorem}
+
+In Theorem~\ref{th:lift} the final search may take unlimited time and may
+use different weights for each realized history. Both the upper guarantee
+and the matching game in Theorem~\ref{th:finite} concern the SJF generation
+schedule. Section~\ref{sec:budget} also solves the budget recurrence for general
+mixing weights. Section~\ref{sec:paley} gives the exact minimum regret on five-action supports in a tournament.
+
+\paragraph{Related work through December 7, 2026.}
+Kontogiannis and Spirakis obtained the earlier symmetric-output
+$1/3+\delta$ bound~\cite{ks}. SJF discuss stronger conditional results
+from exact KKT rounding and rank-two SDP solutions. Their single-repair
+variant uses weight $(3-\sqrt7)/2$ and achieves $\sqrt7/2-1$~\cite{sjf}.
+For unrestricted output, Deligkas, Fasoulakis, and Markakis give a
+$1/3+\delta$ guarantee~\cite{dfm}, and Li and Li report approximately
+$0.30954+\delta$~\cite{li}. The Cogentic manuscript states a $1/5$ result
+for rational bimatrix games. Its theorem returns a pair $(x,y)$ and permits
+$x\ne y$ on symmetric inputs. We use only the scope of that statement
+here~\cite{cogentic}. Gondauri obtains a shared strategy at $1/5$ under a
+common-kernel hypothesis~\cite{gondauri}.
+
+For WSNE, Czumaj, Fasoulakis, and Jurdzi\'nski obtain $1/2+\delta$ on
+symmetric inputs with a branch that enumerates two supports~\cite{cfj}.
+Deligkas, Fasoulakis, and Markakis give a polynomial-time family with
+arbitrarily small positive slack~\cite{dfmws}. Liu states the $1/2$ endpoint
+via support contraction~\cite{liu}. These guarantees allow separate
+strategies. We give the square-subgame contraction for shared output in
+Section~\ref{sec:other}. Small-support obstructions have a separate history in
+bimatrix games~\cite{fns}. Our tournament calculation uses the
+quadratic-residue construction of Graham and Spencer~\cite{gs} and the
+five-set domination property recorded by Boz\'oki~\cite{bozoki}.
+
+\section{A regret budget for every prefix}\label{sec:budget}
+
+Let $L$ lower-bound $\min_j(p\T A)_j$ and $U$ upper-bound $R(p)$. At the
+first exit, $R(x)\le v$, since $x\T Ax$ is an average of the column
+payoffs. On the high branch, \eqref{eq:dual} and nonnegativity give
+$\min_l(a\T A)_l\ge v$. Averaging \eqref{eq:dual} first with $a$, then
+with $b$, gives $a\T Aa\ge v+a\T Ab\ge 2v+b\T Ab\ge2v$.
+Thus $(U,L)=(1-2e,e)$ works at initialization. A restricted row exit has
+$w\T Aw\ge1-e$, so it also meets its target.
+
+\begin{lemma}\label{lem:budget}
+For a repair of weight $0<\alpha<1$ with $\beta=1-\alpha$ and window
+$\alpha e/\beta$, valid new budgets are
+\begin{equation}\label{eq:step}
+ U'=\beta^2U+\alpha(1-e)+\alpha^2e-\alpha\beta L,\qquad L'=\beta L .
+\end{equation}
+If $s$ is the surviving mass of $p_0$ and $w_j$ are the masses of all
+repairs to date, the iterated budgets are
+\begin{equation}\label{eq:budget}
+ L=es,\qquad U=\frac{1-e}{2}(1+s^2)-es+\frac{1+e}{2}\sum_j w_j^2 .
+\end{equation}
+\end{lemma}
+\begin{proof}
+Inside the window, each row against $\beta p+\alpha z$ scores at most
+$\beta M(p)+\alpha(1-e)$ by feasibility. Outside, its old deficit is
+greater than $\alpha e/\beta$, and its new-column payoff is at most one,
+giving the same bound. Since $z$ is supported inside, $z\T Ap\ge
+M(p)-\alpha e/\beta$. The other cross term satisfies $p\T Az\ge L$.
+Expand the self-payoff, use $z\T Az\ge0$, and subtract from the bound on
+the best response. The coefficient of $M(p)$ left after subtracting the
+cross term is $\beta^2$, which gives \eqref{eq:step}. Each column retains
+at least $\beta L$. At time zero \eqref{eq:budget} gives the initial pair.
+Replacing $s,w_j$ by $\beta s,\beta w_j$ and appending weight $\alpha$
+to the list gives \eqref{eq:step} by expansion.
+\end{proof}
+
+At a fixed surviving mass and a fixed positive number $t$ of repairs,
+$\sum_j w_j^2\ge(1-s)^2/t$, with equality for equal repair masses. This is
+a constraint on the budget for any choice of weights, including weights
+chosen during the run. In the SJF schedule the masses are $s=D/(D+t)$
+and $w_j=1/(D+t)$, by induction. Denote the resulting bound by $U_t(e)$.
+With $N_{t,D}$ and $Q_{t,D}$ the numerator and denominator in
+\eqref{eq:targets},
+\begin{equation}\label{eq:linear}
+ 2(D+t)^2(U_t(e)-e)=N_{t,D}-eQ_{t,D}.
+\end{equation}
+Here $Q_{t,D}>0$. Consequently $U_t(e)\le e$ precisely when $E_{t,D}\le e$.
+Checking all prefixes yields the upper bound $T_{K,D}$ even when the
+minimizer occurs strictly before $K$.
+
+For the limiting constant, put $f_e(s)=(1-e)(1+s^2)/2-es$. For $e<1$,
+\begin{equation}\label{eq:square}
+ 2(1-e)(f_e(s)-e)=((1-e)s-e)^2+2(1-e)^2-1 .
+\end{equation}
+Since $(1-c)^2=1/2$, $f_c$ has minimum $c$ at $s=c/(1-c)$. Each nonempty
+finite prefix has a positive sum of squared repair masses. At the empty
+prefix $1-2c>c$. Equation~\eqref{eq:linear} now gives $E_{t,D}>c$.
+Take integers $D/K\to1/\sqrt2$ as $K\to\infty$. At the last prefix
+$s\to c/(1-c)$, $\sum w_j^2\to0$, and $Q_{K,D}/(D+K)^2$ tends to a
+positive constant. Equations~\eqref{eq:budget} and~\eqref{eq:linear}
+give $E_{K,D}\to c$.
+
+\paragraph{An attained worst case.}
+For $v=E_{K,D}$ or $v=T_{K,D}$ use the two rows $(1,v)$ and $(0,0)$.
+Both parameters lie in $(0,1/2)$ because subtracting twice $N_{t,D}$ from
+$Q_{t,D}$ gives $2D^2+4Dt+t(t-3)>0$ for $D\ge1$ and integers $t\ge0$.
+The column concentrated on action 2 has gap $v$. The ordered pair $(1,2)$
+in $H$ pays $1-v$ and $v$. Its first entry is strictly larger than $v$,
+so every optimal column is pure action 2. If the target equals $v$, the
+first return has regret exactly $v$.
+
+\section{One game for all prefixes}\label{sec:guard}
+
+Fix $0<e<T_{K,D}\le E_{0,D}=1/3$. Use actions $a,b,G,r_0,\ldots,r_{K-1}$,
+also denoting their point masses by these letters. Choose $v>e$, $0<d<e$
+and $0<h<1-e<\Gamma<1$. Put $g=1-h$. The nonzero entries are specified by
+\begin{equation}\label{eq:game}
+\begin{aligned}
+ A_{aa}&=2v, & A_{aj}&=v\quad(j\ne a), & A_{bG}&=1,\\
+ A_{Ga}&=1, & A_{GG}&=\Gamma, & A_{Gr_i}&=h,\\
+ A_{r_0a}&=1-d/D, &
+ A_{r_i a}&=1-(d+g)/D\quad(i\ge1),\\
+ A_{r_i r_j}&=1\quad(i=j+1), &
+ A_{r_i r_j}&=h\quad(i>j+1).
+\end{aligned}
+\end{equation}
+All other entries are zero. Take $(v,d,h)$ sufficiently close to
+$(e,e,1-e)$ from the indicated sides. Then $2v<1$, $d+g<D$, and the
+matrix is normalized. Column $b$ has saddle gap $v$, and $(a,b)$ is a
+dual certificate of value $v$. Against $b$, only action $a$ attains the
+maximal first payoff $v$, so every optimal first marginal equals $a$.
+
+Consider first the candidate directions $z_t=r_t$. They give
+\[
+ p_t^*=\frac{Da+\sum_{j<t}r_j}{D+t},\qquad H_t=D+th .
+\]
+On multiplying all row scores by $D+t$, the score of $G$ is $H_t$. At a
+loop time $t<K$, row $r_t$ scores $H_t-d$, later rows score $H_t-d-g$,
+and each past row $r_i$ scores $H_i-d$. Indeed the predecessor column
+contributes $1=h+g$ exactly when the initial handicap $g$ must disappear.
+Rows $a,b$ score $2vD+tv$ and zero. At $t=K$ only the past rows remain
+among the $r_i$. Since $D(1-2v)>e$, $h>v$, $d+h>e$, and $d+g>e$,
+$G$ is best and $B_t=\{G,r_t\}$ for $t<K$. In this order the submatrix is
+\[
+ \begin{pmatrix}\Gamma&h\\0&0\end{pmatrix}.
+\]
+The row $G$ guarantees $h$, and $r_t$ is the unique optimal column at
+value $h<1-e$. This proves the candidate trajectory whenever the regret
+checks allow it to continue.
+
+\begin{lemma}\label{lem:path}
+Write $S_t=(D+t)^2(p_t^*)\T Ap_t^*$. Then
+\begin{align}
+ S_t&=2vD^2+(1+v)Dt-dt+\tfrac12 h t(t-1),\label{eq:self}\\
+ R(p_t^*)&=\frac{H_t}{D+t}-\frac{S_t}{(D+t)^2}.\nonumber
+\end{align}
+As $(v,d,h)\to(e,e,1-e)$ these regrets tend to $U_t(e)$ simultaneously
+for $0\le t\le K$.
+\end{lemma}
+\begin{proof}
+Adding $r_t$ leaves the old numerator intact. The cross terms from $a$
+contribute $vD$, and the new row earns $H_t-d$ against the old
+unnormalized column. The old repair rows earn zero on the new column and
+its diagonal is zero. Thus $S_{t+1}-S_t=(1+v)D-d+ht$. Sum from $S_0=2vD^2$
+to obtain \eqref{eq:self}. For a direct comparison let
+\[
+ \Lambda_t=(v-e)(2D^2+Dt)+(e-d)t+(1-e-h)\bigl(Dt+t(t+1)/2\bigr).
+\]
+Expanding \eqref{eq:self} yields
+$(D+t)^2(R(p_t^*)-e)=(N_{t,D}-eQ_{t,D})/2-\Lambda_t$.
+All three perturbations vanish, and \eqref{eq:linear} applies.
+\end{proof}
+
+\paragraph{All threshold-feasible directions.}
+Fix rational $\Gamma\in(1-e,1)$. For rational $\xi>0$ sufficiently small
+choose rationals in the intervals
+\begin{equation}\label{eq:intervals}
+ e<v<e+\xi,\qquad e-2\xi<d<e-\xi,\qquad
+ 1-e-\xi^3<h<1-e .
+\end{equation}
+For example, try $\xi=2^{-j}$ in decreasing order and take the first
+dyadic in each interval ordered by denominator and numerator. A feasible
+column on $\{G,r_t\}$ has $G$-mass at most
+$\delta=(1-e-h)/(\Gamma-h)=O(\xi^3)$. This is its total variation
+distance from $r_t$, where $\TV(p,q)=\|p-q\|_1/2$. A change of distance
+$\delta$ moves any row payoff by at most $\delta$, any best-response gap
+by at most $2\delta$, and $R$ by at most $3\delta$ (vary the two arguments
+of the self-payoff separately).
+
+On the ideal path the window margin of $r_t$ is at least $\xi/(D+t)$.
+All other membership tests have positive limiting margins, including that
+of $G$ since $e>0$. Each $U_t(e)>e$, so Lemma~\ref{lem:path} also leaves a
+positive regret margin at all finitely many prefixes. Choose $j$ until
+all entries are valid, the minimum ideal window margin exceeds $2\delta$,
+and the minimum ideal regret exceeds $e+3\delta$. The asymptotic bounds
+prove termination of this explicit selection rule. Initially $p_0=p_0^*$.
+If earlier directions are within $\delta$ of their ideal values, convexity
+of $\TV$ gives the same estimate for $p_t$. The margins preserve the
+regret test and $B_t$, and the unchanged submatrix forces the next
+direction to lie within $\delta$. At $t=K$ the regret test still fails.
+This proves the lower bound in Theorem~\ref{th:finite}. The strict high-branch
+examples approach the budget at every prefix, while the two-action game
+above attains the endpoint exactly at its stopping time. Indeed $v>e$
+implies $R(p_0)\le1-2v< U_0(e)$ on the repair branch, so exact equality
+with the initial budget there is impossible.
+
+For $K=D=13$ the published and best-prefix targets both equal $3/10$.
+For $(K,D)=(32,22)$ the last fraction is $429/1447$ and the minimum is
+$831/2803$ at $t=31$. For $K=D=1$ the empty prefix improves $3/8$ to $1/3$.
+
+For three optimal-column trajectories in \eqref{eq:game}, take
+$v=e+10^{-8}$, $d=e-10^{-8}$, $h=1-e-10^{-8}$, and $\Gamma=1-e/2$.
+Equation~\eqref{eq:self} gives the following strict excesses, including
+the last iterate.
+\begin{center}
+\begin{tabular}{rrrll}
+\toprule
+$K$ & $D$ & $e$ & $\min_{t\le K}(R(p_t^*)-e)$ & $R(p_K^*)$\\
+\midrule
+1  & 1  & $29/100$ & $6499999/50000000$ & $91999997/200000000$\\
+13 & 13 & $29999/100000$ & $5497/260000000$ & $78002897/260000000$\\
+32 & 22 & $29289/100000$ & $259408133/36450000000$ & $10935248633/36450000000$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The separation of scales in \eqref{eq:intervals} gives the uniform
+certificate for threshold-feasible columns.
+
+\paragraph{A forced repair below the limit.}
+For $0\le e<c$, choose rational $q\in(e,c)$ and put $h=1-q$. Use
+$a,b,r_0,\ldots,r_K$. Give $a$ payoffs $2q$ on itself and $q$ elsewhere.
+In column $a$, $r_0$ earns 1 and each later $r_i$ earns $1-q/D$.
+Retain the triangular repair block in \eqref{eq:game} and set the
+remaining entries to zero. The certificates $b,(a,b)$ force $p_0=a$.
+On the path $p_t^*$, row $r_t$ has scaled score $H_t$. Future rows
+score $H_t-q$ and past rows at most $H_t-h$. Row $a$ is outside since
+$1-2q>q>e$ and $h>q$. Thus each near set is a singleton of value zero.
+The same cross-term count with $d=0,v=q$ gives, for $s=D/(D+t)$,
+\[
+ R(p_t^*)=f_q(s)+\frac{ht}{2(D+t)^2}>q .
+\]
+The strict inequality follows from \eqref{eq:square} and $2(1-q)^2>1$.
+This also handles the zero target.
+
+\section{Reweighting and sparse search on the same input}\label{sec:replicate}
+
+The construction has two parts. First we use the payoff of $G$ to bound
+regret throughout a simplex of possible answers. Then we replace each
+action by a block of copies. Uniform distributions on blocks preserve the
+payoffs used by the LPs, while a new family of rows can exploit any small
+support, including a support containing some of the new actions.
+
+\begin{lemma}\label{lem:hull}
+In \eqref{eq:game}, let $p=sa+\sum_{i=0}^{K-1}y_i r_i$ with nonnegative
+weights summing to one. Then
+\begin{equation}\label{eq:hull}
+ R(p)\ge F_{v,h}(s)+(h/2-g)\sum_i y_i^2,\qquad
+ F_{v,h}(s)=h/2-vs+(1-v-h/2)s^2 .
+\end{equation}
+For $0<e\le c$ the right side exceeds $e$ by a positive uniform margin
+for all parameters sufficiently close to $(v,h)=(e,1-e)$.
+\end{lemma}
+\begin{proof}
+Write $Y=1-s$. The score of $G$ is $s+hY$. Bound the self-payoff involving
+$a$ above by $2vs^2+(1+v)sY$. Among repair actions each unordered pair
+contributes $hy_i y_j$, with an additional $g y_i y_{i+1}$ for adjacent
+indices. Therefore their total contribution is
+\[
+ \tfrac12 h(Y^2-\textstyle\sum_i y_i^2)+g\textstyle\sum_{i=0}^{K-2}y_i y_{i+1}.
+\]
+The last sum is at most $\sum_i y_i^2$ by $2uv\le u^2+v^2$. Subtraction
+and expansion give \eqref{eq:hull}. In the limit $F_{e,1-e}=f_e\ge e$
+by \eqref{eq:square}. The remaining coefficient is $(1-3e)/2>0$.
+It gives strictness whenever $Y>0$. At $s=1$ the bound is $1-2e>e$.
+Continuity on the compact simplex gives a strictly positive minimum excess
+and preserves it for nearby parameters.
+\end{proof}
+
+\subsection{Labelled copies and their LPs}
+
+Use $N$ copies of each type $a,b,G,r_0,\ldots,r_{K-1}$, with labels in
+$[N]$. Write $U_j$ for the uniform distribution on type $j$.
+Also introduce an action $(i,S)$ of label $i$ for each $k$-subset
+$S\subset[N]$ and $i\notin S$. Put $u=k/N$.
+The following rules define the full rational matrix $\widetilde A$.
+\begin{itemize}
+\item Between main types use \eqref{eq:game}, adding
+$\kappa(\ind_{i=j}-1/N)$ on blocks $(a,a)$ and $(G,r_t)$ when the row
+and column labels are $i,j$. On $(G,G)$ use zero on the diagonal and
+$C=\Gamma N/(N-1)$ off the diagonal.
+\item An additional row $(i,S)$ scores $\ind_{j\in S}$ against any main
+column of label $j$. Against another additional column $(j,T)$ it scores
+$\ind_{j\in S}\ind_{i\notin T}$.
+\item Against an additional column every main $a$ row scores $v+u$ and
+every other main row scores zero.
+\end{itemize}
+Thus the action count is $N(K+3)+N\binom{N-1}{k}$. Choose a rational
+$\Gamma$ just above $1-e$ such that $\Gamma<1$ and
+$\Gamma(1-1/k)<1-e$. Take $N>k^2+k$ sufficiently large that $C\le1$,
+$C(1-1/k)<1-e$, $u<e$, and $(1+e+u)/2<1-e$. The last choice uses $e<1/3$.
+Choose a positive rational $\kappa$ sufficiently small that the perturbed
+entries lie in $[0,1]$, $2v-\kappa/N\ge v$, $2v+\kappa<1-e$ and
+$(h+\kappa)/2<1-e$ throughout a neighborhood of the limiting parameters.
+These choices are possible because $e>0$, $2e<1-e<1$, and all the
+perturbed block means are interior. Finally take $v,d,h$ as in
+\eqref{eq:intervals}, shrinking $\xi$ as necessary. Each main block
+has the original payoff as its average against a uniform copy in either
+position.
+
+\paragraph{Initialization.}
+Against $U_b$ only $a$ copies score $v$. Additional rows score $u<v$
+and other rows score zero. Its minimum column payoff is zero. The pair
+$(U_a,U_b)$ in the dual guarantees $v$, including against each additional
+action where the difference is $(v+u)-u$. Hence every optimal first
+marginal is supported on $a$ copies. If their probabilities are $l_i$,
+apply \eqref{eq:dual} at each $a_i$. Row $a_i$ pays at least $v$ against
+every column, so $2v+\kappa(l_i-1/N)\ge2v$. The inequalities force
+$l_i=1/N$ for all $i$. Thus the initialization is exactly $U_a$.
+
+\paragraph{The ideal repair.}
+Replace each action in $p_t^*$ by its uniform block. The main scores are
+unchanged. Each additional row scores $u$ and has scaled gap
+$D(1-u)+t(h-u)>e$. The near set consists of all $G,r_t$ copies. Row $U_G$
+earns $\Gamma$ on every $G$ column and $h$ on every $r_t$ column. Column
+$U_{r_t}$ gives each $G$ row $h$ and each $r_t$ row zero. The restricted
+value is $h$. An optimal column must have zero mass on $G$, as
+$\Gamma>h$. The individual $G_i$ constraints then force every $r_t$ label
+mass to be at most $1/N$. This proves uniqueness of $U_{r_t}$.
+
+\paragraph{Uniform control of feasible choices.}
+Let $\eta=1-e-h$, let $\beta$ be a feasible column's mass on $G$, and
+write $y_i$ for its unconditional mass on $r_{t,i}$. Averaging against
+$U_G$ gives $\beta\le\eta/(\Gamma-h)$. Dropping the nonnegative
+contribution from $G$ columns in the constraint of $G_i$ gives
+$h(1-\beta)+\kappa(y_i-(1-\beta)/N)\le h+\eta$. In particular
+\begin{equation}\label{eq:tv}
+ y_i-1/N\le(\eta+h\beta)/\kappa,\qquad
+ \TV(z_t,U_{r_t})\le\beta+N(\eta+h\beta)/\kappa .
+\end{equation}
+The distance is the sum of positive coordinate excesses. With
+$N,\Gamma,\kappa$ fixed its upper bound is $O(\xi^3)$. Every uniform
+mixture of the main blocks $U_a,U_{r_i}$ has the same self-payoff and
+available $G$-deviation as its original mixture in Lemma~\ref{lem:hull}.
+That lemma therefore gives a uniform regret margin for the whole ideal
+hull. Start at $U_a$ and induct as in Section~\ref{sec:guard}. The error
+in an iterate is at most the largest error in its constituent directions.
+Twice this distance preserves membership of every row in the near set,
+whose smallest margin is at least of order $\xi/(D+K)$. Three times this
+distance preserves the strict regret test. Thus \eqref{eq:tv} holds
+throughout every feasible run. Applying convexity once more, now to
+\emph{any} final weights, keeps the actual hull within the same distance
+of the ideal hull. Every answer in it fails.
+
+\subsection{A deviation against every sparse support}
+
+Fix any distribution on at most $k$ actions. Pad its labels to a $k$-set
+$S$. Choose $i$ outside $S$ and outside every set $T$ appearing in an
+additional action on the support. At most $k+k^2<N$ labels are excluded.
+Then $(i,S)$ scores 1 on the whole support. To bound self-payoff,
+condition two independent draws on their unordered pair of types,
+grouping the additional actions as a single type. Between distinct types
+average the two directed payoffs. For a pair involving $a$ their average
+is at most $(1+v+u)/2$. For a $G,r_j$ pair it is at most $(h+\kappa)/2$.
+All remaining distinct-type pairs have average at most $1/2$. Within
+the additional type, opposite entries cannot both equal one and the
+diagonal is zero. Within $a$ the payoff is at most $2v+\kappa$. Within
+$G$ the conditional payoff for label probabilities $\pi_i$ is
+$C(1-\sum_i\pi_i^2)\le C(1-1/k)$. All other within-type payoffs vanish.
+Hence the conditional bounds, and their average, are at most
+\begin{equation}\label{eq:cap}
+ \max\{(1+v+u)/2,\ (h+\kappa)/2,\ 1/2,\ 2v+\kappa,\ C(1-1/k)\}<1-e .
+\end{equation}
+The best deviation scores 1, so $R>e$ for all such distributions. This
+finishes Theorem~\ref{th:lift}. Its lower bound holds also for
+well-supported regret since $W\ge R$.
+
+\begin{corollary}\label{cor:finite}
+If final selection is restricted to the SJF output or any strategy on at
+most $k$ actions, the smallest guaranteed retuned target is $T_{K,D}$.
+\end{corollary}
+\begin{proof}
+For $0<e<T_{K,D}\le1/3$, use the same lift. In the induction replace the
+hull margin with the minimum prefix margin from Lemma~\ref{lem:path}.
+It is positive for sufficiently small $\xi$. The bound \eqref{eq:cap}
+still applies. For the upper bound one can always select the SJF output.
+\end{proof}
+
+\paragraph{Numerical certificates with exact inputs.}
+Take $K=D=13$, $k=5$, $N=64$, $e=29/100$, and
+\[
+ v=e+10^{-10},\quad h=1-e-10^{-10},\quad d=e-10^{-3},\quad
+ \Gamma=3/4,\quad \kappa=1/100.
+\]
+These parameters specify 449,847,232 actions by the block rules.
+The verifier evaluates the block averages and upper bounds directly.
+For sparse answers \eqref{eq:cap} gives $R\ge6318749999/20000000000$.
+For the ideal hull, minimizing $F_{v,h}$ gives
+$R\ge2099999999/7099999999$. Equation~\eqref{eq:tv} bounds the distance
+by $4801/400000001$, less than half of every window margin. Subtracting
+three times that distance from the ideal bound gives
+$R\ge839897740400014402/2840000006699999999$ on all feasible hulls.
+Yet the unused optimal row $U_G$ in the first restricted LP has regret
+$1-\Gamma=1/4$ since $b$ scores one against it.
+
+The irrational endpoint also has a concrete rational certificate. Keep the
+same dimensions, $\Gamma$ and $\kappa$, take the target $e=c$, and set
+\[
+ v=292893218814/10^{12},\qquad h=1-v,\qquad d=29/100 .
+\]
+Squaring shows $v-10^{-12}<c<v$, so $\eta<10^{-12}$. In
+\eqref{eq:tv} this gives $\TV<1/8000000$. The scaled gap of $r_t$ is
+$d$, and the smallest scaled gap of an excluded row is bounded below by
+the minimum of $d+1-h$, $d+h$, $(1-2v)D+(h-v)t$, $H_t$, and
+$H_t-(D+t)u$. These gaps leave more than twice the distance bound in
+normalized units. To evaluate the hull bound at the endpoint, put
+$\theta=(h/2-g)/K>0$ and use $\sum y_i^2\ge(1-s)^2/K$ in \eqref{eq:hull}.
+Completing the square gives the ideal lower bound
+\[
+  h/2+\theta-\frac{(v+2\theta)^2}{4(1-v-h/2+\theta)} .
+\]
+Subtracting $3/8000000$ still gives regret greater than $0.29447$ on
+every feasible hull. Equation~\eqref{eq:cap} gives regret greater than
+$0.31449$ on every support of size at most five. Both decimal bounds are
+terminating rationals, checked by integer comparison in the verifier.
+
+\paragraph{Testing the unused optimal row.}
+Suppose the repairs use optimal columns and one also tests every optimal
+restricted row as a possible answer. Now choose $h<\Gamma<1-e$ with both
+close to $1-e$. The optimal-column path still uses the unique $U_{r_t}$
+(the proof uses $\Gamma>h$). An optimal row must earn $h$ against
+$U_{r_t}$, hence is supported on $G$ copies. In each $r_{t,j}$ column its
+label probability at $j$ must be at least $1/N$ to guarantee $h$.
+Thus its only choice is $U_G$ and its regret is $1-\Gamma>e$. The hull and
+sparse bounds still apply by the same parameter choices at each
+$0<e\le c$. For the preceding dimensions, keep $e,d,\kappa$ and take
+$(v,h,\Gamma)=(291/1000,709/1000,1419/2000)$. The hull floor is
+$209/709$ and the optimal row has regret $581/2000$, both above $e$.
+This variant concerns testing the row as an answer on an optimal-column run.
+
+\paragraph{Sparse search at a published first return.}
+For any $0<\tau<c$ choose rational $\tau<v<c$.
+Retain just the $a,b$ blocks and the additional actions. Put a constant
+$d_0\in(2v,1-\tau)$ on $(a,a)$, $v$ on $(a,b)$, and zero in every $b$ row.
+Use $v+u+\lambda$ on $a$ against additional columns. Take rational
+$d_0,\lambda$ with $\lambda>0$ small, and $N$ sufficiently large that
+$u<v$ and $(1+v+u+\lambda)/2<1-\tau$. At $U_b$ the gap is $v$.
+The dual $(U_a,U_b)$ yields $d_0-v$ on $a$, $v+\lambda$ on additional
+actions, and $v$ only on $b$. Thus every optimal saddle column is
+supported on $b$ copies, where its self-payoff is zero. Its best response
+scores exactly $v$ because the column gap is $v$ and an $a$ row earns $v$.
+All published thresholds exceed $c$, forcing this return. The sparse
+argument bounds self-payoff by $\max\{d_0,(1+v+u+\lambda)/2,1/2\}<1-\tau$.
+At $N=64,k=5$, $(\tau,v,d_0,\lambda)=(28/100,29/100,3/5,1/100)$ gives
+sparse regret at least $199/640$.
+
+\section{An exact five-support tournament certificate}\label{sec:paley}
+
+\begin{theorem}\label{th:paley}
+Let $A$ be the zero-diagonal matrix on $\mathbb F_{331}$ with $A_{ij}=1$
+exactly when $i-j$ is a nonzero square. Then
+\[
+ \min_{|\supp(p)|\le5}R(p)=\min_{|\supp(p)|\le5}W(p)=3/5.
+\]
+The uniform distribution on $\{0,1,2,3,5\}$ attains both minima.
+\end{theorem}
+\begin{proof}
+Since 331 is prime and $331\equiv3\bmod 4$, exactly one of $i-j,j-i$ is
+a square for distinct $i,j$. Consequently
+\[
+ p\T Ap=\sum_{\{i,j\}}p_i p_j=(1-\|p\|_2^2)/2 .
+\]
+Every set of at most five vertices has a common dominator~\cite{bozoki}.
+We include an exhaustive certificate below. Thus $M(p)=1$ for every
+choice of weights on such a set. Cauchy--Schwarz gives
+$R(p)=(1+\|p\|_2^2)/2\ge(1+1/5)/2=3/5$, with equality at uniform weights
+on five vertices. Finally, the listed five vertices each beat two of the
+other four. In the displayed order their wins are against
+$\{2,3\},\{0,3\},\{1,5\},\{2,5\},\{0,1\}$, respectively. Each
+therefore scores $2/5$ against their uniform distribution, proving
+attainment also for $W\ge R$.
+\end{proof}
+
+\paragraph{Enumeration certificate.}
+Let $Q$ be the nonzero squares. Encode the dominators of $j$ by an integer
+with bits at $\{j+r\bmod331:r\in Q\}$. The number of common dominators
+is the population count of the bitwise intersection. For a pair in a set,
+choose its order $x,y$ so that $y-x\in Q$. The affine automorphism
+$z\mapsto(z-x)/(y-x)$ sends it to $0,1$. Translation handles singletons.
+Thus checking $\{0,1\}$ with every possible $(k-2)$-subset of
+$\{2,\ldots,330\}$ suffices. The counts in Table~\ref{tab:paley} use
+redundant representatives and give exact minima, since every representative
+is itself a set in the tournament. For example, the unique common
+dominator of $\{0,1,6,51,153\}$ is 173.
+\begin{table}[htbp]
+\centering
+\caption{Dominators at size $k$ and minimum regrets over support sizes at most $k$.}
+\label{tab:paley}
+\begin{tabular}{rrrrr}
+\toprule
+$k$ & Sets checked & Fewest dominators & Best $R$ & Best $W$\\
+\midrule
+1 & 1 & 165 & $1$ & $1$\\
+2 & 1 & 82 & $3/4$ & $1$\\
+3 & 329 & 36 & $2/3$ & $2/3$\\
+4 & 53,956 & 12 & $5/8$ & $2/3$\\
+5 & 5,881,204 & 1 & $3/5$ & $3/5$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For any $k\le5$, uniform weights attain the ordinary lower bound
+$(1+1/k)/2$. For the odd WSNE entries, use regular subtournaments on
+$\{0\}$, $\{0,1,2\}$, and $\{0,1,2,3,5\}$. On a two-vertex support
+the loser earns zero. On four vertices a sink also earns zero. If a
+source exists and there is no sink, the other three form a directed
+cycle and the sum of their scores is at most one. In the remaining
+case two vertices have outdegree one. Orient their edge $i\to j$ and
+write $j\to l$ for the only win of $j$. The scores of $i,j,l$ are bounded
+by $p_j,p_l,1-p_j-p_l$, respectively. At least one is at most $1/3$.
+The verifier independently checks this averaging certificate over all
+$2^6$ four-vertex orientations. Uniform play on all 331 vertices has
+regret zero since all rows have the same sum.
+
+\section{Other choices of direction}\label{sec:other}
+
+\paragraph{All initial saddle strategies.}
+Consider the matrix with rows $(2v,v,2v)$, $(0,0,0)$, and $(1,v-\eta,0)$
+on actions $a,b,j$, where $v=1/3$ and $0<\eta<v$. The certificates
+$b,(a,b)$ give saddle value $v$. Optimality against $b$ forces the
+first marginal to be $a$. Constraint~\eqref{eq:dual} at $a$ then forces
+the second marginal to be $b$, the unique minimizer of row $a$.
+Strict dual slack at $j$ forces every optimal column onto $\{a,b\}$.
+The convex hull of \emph{all} these strategies is exactly the segment
+with mass $t$ on $a$. Its self-payoff is $vt(1+t)$, and the two candidate
+best responses score $v(1+t)$ and $(v-\eta)(1-t)+t$. Their crossing is
+$t_*=\eta/(1-2v+\eta)$. Each cell has concave regret, and the endpoints
+of the entire segment both have regret $v$. The minimum is attained at
+$t_*$ and equals $v(1-t_*^2)\to1/3$. For $\eta=1/100$ it is
+$10600/31827$. Thus optimal reweighting already has a limitation at the
+initial saddle LP, for a different pool of candidates.
+
+\paragraph{Full-simplex descent.}
+For $I=\arg\max_i(Ap)_i$ let $e_i$ denote unit vectors. Differentiating
+the maximum of the active linear scores and the quadratic self-payoff
+gives the directional derivative towards $z$ as $\max_{i\in I}(Dz)_i$,
+where in this paragraph $D$ denotes the matrix
+\[
+ D_{ij}=(e_i-p)\T A(e_j-p)-(e_j-p)\T Ap .
+\]
+Minimize this derivative over the whole simplex, then minimize $R$
+on $[p,z]$. The verifier enumerates vertices of the LP epigraph by
+rational Gaussian elimination, taking the lexicographically first
+minimizing vertex strategy. On the segment it tests the endpoints, all
+isolated row crossings, and the stationary points of the individual
+nonconstant quadratics where present. These include a minimizer even
+with ties or flat cells. From uniform play on the 512 binary $3$-by-$3$
+matrices, one step strictly improves 456. All 512 results have regret
+below $c$, with worst value $1/4$, first at the rows $000,011,100$ in
+row-major lexicographic order.
+
+For a larger counterexample use types $a,u,w$ with rows
+$(0,0,0)$, $(31/100,7/10,1)$, and $(0,1,0)$, respectively. Duplicate
+$a$ into 30 identical actions, so uniform play starts at type masses
+$(30,1,1)/32$. Only $u$ is best. Up to an additive constant, the LP
+compares the scores $A_{uj}-(p\T A)_j-(Ap)_j$. At the start they are
+$31/100-(31/100)/32$, $7/10-(17/10)/32-11/32$, and $1-2/32$.
+Only type $a$ minimizes. Along the segment $p_u=p_w=x$, $0\le x\le1/32$,
+row $u$ remains best and regret is $0.31+0.77x-2.08x^2$, strictly
+increasing. Exact line search ends at $x=0$. There the three LP scores
+are $0.31,0.39,1$, so all later directions remain among $a$ copies and
+regret stays $31/100$. Even the best pure action has regret $3/10>c$.
+
+\begin{proposition}[Square-subgame support contraction]
+At most $n$ zero-sum solves suffice for a symmetric $1/2$-WSNE.
+A restricted SJF row exit of value at least $1-e$ can likewise be
+completed to a symmetric $e$-WSNE.
+\end{proposition}
+\begin{proof}
+Start with $A$. If its value is at most $1/2$, an optimal column $z$
+gives $M(z)\le1/2$, and nonnegativity gives $W(z)\le1/2$. Otherwise,
+at the current principal subgame retain the support of an optimal row
+$w$ on both sides whenever this is a proper subset. Row $w$ remains
+available and guarantees the old value on all retained columns. Thus
+subsequent values stay above $1/2$. When $w$ has full support, every
+retained row earns the value against any optimal column $z$. Each row
+payoff is bounded above by the value and the positive weighted average
+attains it. Every action played by $z$ therefore earns more than
+$1/2$, while any deviation, including a discarded row, earns at most one.
+Strict shrinkage bounds the solve count by $n$. Starting instead at the
+restricted row exit, contraction preserves its lower bound $1-e$ and
+the same last argument gives $W(z)\le e$. This square version of support
+contraction is related to Liu's rectangle procedure~\cite{liu}. Exact
+enumeration gives worst supported regret $1/2$ on the 512 binary
+three-action inputs.
+\end{proof}
+
+\section{Scope and open questions}
+
+For a fixed SJF schedule, the option to stop early is worth exactly the
+difference between the last fraction and the best prefix fraction. At
+the limiting constant, even exact optimization over the entire generated
+hull and an exhaustive search over bounded supports fail together.
+The restriction on \emph{generation} matters. For example, evaluating
+the unused row gives $1/4$ on the first labelled example. The second
+example defeats evaluating that row on the optimal-column path. What
+happens if it changes the near-best set or the LP solved at the next
+iteration? Can online choices of mixing weights or an instance-dependent
+stopping horizon produce a polynomial-time symmetric guarantee below $c$?
+Equation~\eqref{eq:budget} limits what the scalar budget alone can
+certify. The matrix lower bounds leave these algorithmic questions open.
+A general polynomial-time guarantee below $c$ for shared-output WSNE
+also remains open here.
+
+\paragraph{Verification materials.}
+The accompanying file \path{lean/SymmetricNashTightness.lean} proves the
+barrier identities, budget update and prefix comparisons, the recurrence
+and perturbation formula for $S_t$, and the five-weight bound and
+attainment arithmetic. Using integer bit sets and rational arithmetic,
+\path{scripts/verify.py} reproduces \path{scripts/results.txt}. It
+checks 2,496 published fractions, 243 nonuniform weight schedules, 88
+additional finite schedules just below their thresholds, and 48 singleton
+prefix regrets. It also checks the labelled construction by block formula,
+the segment and LP experiments, and Table~\ref{tab:paley}. The universal
+bounds on all feasible histories follow from the margin and convexity
+arguments above.
+
+\begingroup
+\raggedright
+\bibliographystyle{plain}
+\bibliography{references}
+\endgroup
+\end{document}

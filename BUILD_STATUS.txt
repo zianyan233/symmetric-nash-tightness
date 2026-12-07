@@ -1,0 +1,44 @@
+Exact Tightness of the Repair-LP Template for Symmetric Approximate Nash Equilibria
+Yuanhongde Wang | ORCID 0009-0002-0915-1481 | 2026-12-07
+
+PAPER   PASS
+  pdfTeX 1.40.25, TeX Live 2023/Debian, BibTeX 0.99d
+  From paper/ in the packaged tree:
+    pdflatex -halt-on-error main.tex && bibtex main && pdflatex -halt-on-error main.tex && pdflatex -halt-on-error main.tex
+  All four commands exited 0. Across the four transcripts there were
+  0 errors, 0 warnings, 0 undefined citations or references, and
+  0 overfull or underfull boxes. The PDF has 12 pages.
+  Rebuilt in a separate checkout of the staged files with identical PDF
+  bytes. Building from main.tex and references.bib alone also reproduced
+  the same PDF, bibliography, cross-references, and bookmarks after four passes.
+  PDF SHA-256
+    f18288aa426e50db642d4d085e51809156cc280d719c0aece35d79de7e6bd256
+
+LEAN    PASS
+  Lean 4.33.1, Mathlib 0df444a360eaa60ab8c11dca51a86af692955474
+  From the repository root:
+    PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/SymmetricNashTightness.lean
+  Exit 0. The combined output reproduced lean/verification.log.
+  18 theorem declarations, 18 axiom reports, 0 warnings, 0 proof placeholders.
+  Each theorem uses exactly [propext, Classical.choice, Quot.sound].
+  Lean checks the scalar algebra, prefix comparisons, recurrences and
+  tournament bound arithmetic. The paper proves the LP and game theorems.
+
+PYTHON  PASS
+  Python 3.12.3, standard library
+    set -o pipefail
+    OPENBLAS_NUM_THREADS=1 python3 -B scripts/verify.py | diff -u scripts/results.txt -
+  Both processes exited 0 with an empty diff. The transcript is identical
+  to the read-only source probe's results.txt. The rational enclosure
+  check also verifies the joint game at the exact irrational endpoint.
+  The Paley sweep checked 5,881,204 normalized five-sets. Their minimum
+  number of common dominators is 1. The regular five-set is {0,1,2,3,5}.
+  Transcript SHA-256
+    1d9cde007619330464fac600fbdf2eefb38643ec58aee77b5e2543b113f0592b
+
+METADATA AND PACKAGING   PASS
+  CITATION.cff validated against the CFF 1.2.0 schema.
+  The preferred citation, Zenodo preprint metadata, and PDF identify the
+  same author. The author block and both metadata files include the ORCID.
+  Root license MIT. Paper license CC BY 4.0. Zenodo DOI pending.
+  The author correspondence is a local draft.

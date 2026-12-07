@@ -1,0 +1,6 @@
+# The matching bibliography, cross-references, and bookmarks ship with the PDF.
+paper/main.blg
+paper/main.log
+.build-check/
+__pycache__/
+*.pyc
