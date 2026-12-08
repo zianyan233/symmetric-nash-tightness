@@ -4,7 +4,9 @@
 
 **Yuanhongde Wang** · December 7, 2026 · cs.GT / cs.DS · [ORCID 0009-0002-0915-1481](https://orcid.org/0009-0002-0915-1481)
 
-[Read the preprint](paper/main.pdf) · [LaTeX source](paper/main.tex) · [Build status](BUILD_STATUS.txt)
+[Read the preprint](paper/main.pdf) · [End-to-end Lean 4 audit](lean/END_TO_END_AUDIT.md) · [Lean 4 proof](lean/EndToEnd.lean) · [LaTeX source](paper/main.tex) · [Build status](BUILD_STATUS.txt)
+
+> **End-to-End Lean 4.33.1 + Mathlib Verification:** [EndToEnd.lean](lean/EndToEnd.lean) (`1,767` lines, `111` axiom-checked theorems) formalizes $[0,1]$ symmetric bimatrix games, simplex strategies, $\varepsilon$-Nash regret, and Algorithm 2 prefix/repair-LP semantics, proving **Theorem 1** (exact threshold $T_{K,D}$ for all $K,D \ge 1$, rational $(K+3)$-action defeating game, and $\inf T_{K,D} = 1-1/\sqrt{2}$) and **Lemmas 3–4** with `-DwarningAsError=true`, zero `sorry`, and standard axioms only. Theorem 2, Lemma 5, Corollary 6, Theorem 7, and Proposition 8 remain outside `EndToEnd.lean`; see [END_TO_END_AUDIT.md](lean/END_TO_END_AUDIT.md).
 
 For every finite schedule in Algorithm 2 of Soleymani, Jaillet, and Farina, the smallest guaranteed target is the minimum of the published error fractions over all prefixes, including the initial strategy. Their infimum is **1 − 1/√2**. The lower bound accommodates early stopping and every threshold-feasible repair column. [SJF, arXiv:2610.25524v1](https://arxiv.org/abs/2610.25524v1)
 
@@ -30,6 +32,7 @@ A successful comparison exits zero with empty output. The verifier checks the tw
 The checked environment uses Lean 4.33.1 and Mathlib v4.33.1 (commit `0df444a360eaa60ab8c11dca51a86af692955474`). The file imports Mathlib. Invoke Lean from the repository root, using the existing compiled dependency environment. An independently provisioned Mathlib project at the same revision can also supply the Lake environment.
 
 ```bash
+PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean -DwarningAsError=true lean/EndToEnd.lean
 PATH="$HOME/.elan/bin:$PATH" lake --dir "$HOME/open-math-agents/.oma/formal-conjectures" env lean lean/SymmetricNashTightness.lean
 ```
 
